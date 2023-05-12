@@ -1,0 +1,35 @@
+# Stefan:
+Tips: Feedback van Arexan en Jalal:
+- Ik moet niet teveel taken op me nemen, en meer taken aan andere teamleden geven.
+- Meer schetsen maken van mobile versie, eerst schetsen en dan bouwen en niet andersom.  
+
+Tops:
+- Altijd aanwezig en goede communicatie 
+- Weet veel van coderen en van node, kon makkelijk taken oppakken
+- Kan goed andere helpen. 
+
+
+# Jalal: 
+
+Tips: Feedback van Arexan en Stefan
+
+- Meer letten op performance techniek voor dat je het implementeren.
+
+Tops: 
+- Altijd aanwezig en goede communicatie 
+- Goed balans in samenwerken en heeft goed andere geholpen. 
+
+# Arexan: 
+
+Tips: Feedback van Jalal en Stefan 
+- Niet terughoudend om taken op je te nemen. 
+
+
+Tops:
+- Goed documentatie
+- Communicatie goed, goed geluisterd naar andere
+- Goed bezig met coderen.
+
+
+# Conclusie:
+Wij zijn tevreden met eindresultaat, opdrachtgever was ook tevreden en heeft feedback gegeven. Afspraken zijn nagekomen en het was voor iedereen helder. Er werd veel gecommit en gepusht via Github, er werd ook goed gecommuniceerd onderling. De taken waren duidelijk voor iedereen via de Projectboard. Progressive enhancement werd goed nageleefd. 
