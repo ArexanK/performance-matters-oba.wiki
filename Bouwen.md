@@ -1,0 +1,302 @@
+
+# Projectboard start van bouwen: 
+Wij hebben de projectboard opgezet om onze issues en userstories in te zetten. 
+Iedereen binnen het team heeft zijn naam gekoppeld aan een issue/userstory en is begonnen met bouwen. 
+
+Hieronder zie je wat er allemaal is gebouwd. 
+
+
+
+<img width="1439" alt="Screenshot 2023-05-09 at 12 19 48" src="https://github.com/Stefan-Espant/performance-matters-oba/assets/94745953/48dfab00-7181-444d-ae2f-627e8632645b">
+
+
+
+
+# EJS 
+
+Wij hebben voor EJS verschillende bestanden gemaakt om de HTML opmaak op te zetten. 
+In het mapje Partials staat client site 
+- head.ejs, 
+- header.ejs 
+- foot.ejs
+
+
+Voor server-site hebben onderstaande bestanden aangemaakt. 
+- activiteiten-cursus 
+- index.ejs
+- item.ejs
+- reserveer-studieplek.ejs
+- reserveren.ejs
+- over-ons.ejs
+ 
+###  voorbeeld code van activiteit-cursus.ejs in EJS: 
+
+```js
+<%- include('./partials/head.ejs') %>
+<%- include('./partials/header.ejs') %>
+
+<section class="activiteit-cursus">
+  <% if (results) { %>
+    <%results.forEach(result => { %>
+  
+        <article>
+          <img src="<%= result.coverimages %>" alt="activiteit-cursus">
+          <h4> <%= result.titles[0] %></h4>
+          <% if (result.authors) { %>
+          <h5> <%= result.authors %></h5>
+          <% } %>
+          <p> <%= result.summaries[0] %></p>
+        </article>
+    
+    <% }) %>
+  <% } %>
+
+    
+</section>
+
+<%- include('./partials/foot.ejs') %>
+```
+
+## Boeken Slide Carousel
+
+Hier is er op basis van de boeken van de API een Carousel opgebouwd, hiervoor is EJS gebruikt waarbij de boeken vervolgens in een list heb gevoegd.
+
+![image](https://github.com/Stefan-Espant/performance-matters-oba/assets/112856590/4521d6ea-e290-4957-9083-30930e3ab8e6)
+
+**Voorbeeld code EJS**
+
+```js
+
+  <% results.forEach(result => { %>
+      <li class="book">
+          <a href="/item?id=<%= result.id %>" class="book-a">
+             <picture class="book-picture">
+                <img src="<%= result.coverimages %>" alt="<%= result.titles[0] %>" loading="lazy">
+             </picture>
+          </a>
+      </li>
+  <% }); %>
+```
+**Voorbeeld code CSS**
+
+```js
+.wrapper .carousel{
+    display: grid;
+    grid-auto-flow: column;
+    cursor: pointer;
+    gap: 1.7em;
+    overflow: auto;
+    padding: 1.5em 0;
+    scroll-behavior: smooth;
+}
+
+.carousel.dragging{
+    scroll-behavior: auto;
+    cursor: grab;
+}
+
+```
+
+## Reservering van boeken en studieplek GET en POST
+
+Met GET request hebben wij data op gevraagd via de API van Oba en met POST request hebben wij en reserveringen formulier gemaakt om gegevens toe te voegen of te wijzigen en dat de juiste data naar de juiste plek gaat. 
+
+
+### Voorbeeld code van GET en Post:
+```js
+// Maakt een route voor de reguliere reserveringspagina
+
+server.get("/reserveren", (request, response) => {
+	let uniqueQuery = "?id=";
+	let urlId = request.query.id || "|oba-catalogus|279240";
+
+	const reserveUrl =
+		urlBase +
+		urlSearch +
+		uniqueQuery +
+		urlId +
+		urlKey +
+		urlOutput;
+
+	const data = fetch(reserveUrl)
+		.then((response) => response.json())
+		.catch((err) => err);
+	response.render("reserveren", data);
+
+	console.log(urlId)
+});
+
+// Maakt een route voor de studieplek reserveringspagina
+server.get(
+	"/reserveer-een-studieplek",
+	(request, response) => {
+		const baseurl = "https://api.oba.fdnd.nl/api/v1";
+		const url = `${baseurl}/studieplekReserveringen`;
+
+		fetchJson(url).then((data) => {
+			response.render("reserveer-een-studieplek", data);
+		});
+	}
+);
+
+// Verstuurt de data van de studieplek naar de API
+server.post(
+	"/reserveer-een-studieplek",
+	(request, response) => {
+		const baseurl = "https://api.oba.fdnd.nl/api/v1";
+		const url = `${baseurl}/studieplekReserveringen`;
+
+		postJson(url, request.body).then((data) => {
+			let newReservation = {
+				...request.body,
+			};
+
+			console.log(data);
+
+			if (data.success) {
+				response.redirect("/");
+			} else {
+				const errormessage = `${data.message}: Mogelijk komt dit door het id die al bestaat.`;
+				const newdata = {
+					error: errormessage,
+					values: newReservation,
+				};
+
+				response.render(
+					"reserveer-een-studieplek",
+					newdata
+				);
+			}
+
+			console.log(JSON.stringify(data.errors));
+		});
+	}
+);
+```
+
+## Vestigingen pagina
+
+De vestiging pagina genereert zeven locaties van de oba uit de API. 
+Eerst moet de API gekoppeld zijn met behulp van Node. 
+
+```js
+server.get(
+	"/vestigingen",
+	(request, response) => {
+		const baseurl = "https://api.oba.fdnd.nl/api/v1";
+		const url = `${baseurl}/vestigingen`;
+
+		fetchJson(url).then((data) => {
+			response.render("vestigingen", data);
+		});
+	}
+);
+```
+
+Zodra dat werkt kan door middel van een array alle locaties worden gegenereert:
+
+```html
+    <section class="locations">
+    <% vestigingen.forEach(vestiging => { %>
+        <article>
+            <picture>
+                <source 
+                    media="(min-width: 20em)"
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    srcset="<%= vestiging.foto.originalAsWebP %>, <%= vestiging.foto.smallAsWebP %>, <%= vestiging.foto.smallAsWebP %> 320w" 
+                    type="image/webp" /> 
+                <source 
+                    media="(min-width: 20em)"
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    srcset="<%= vestiging.foto.original %> 1280w, <%= vestiging.foto.small %> 640w, <%= vestiging.foto.small %> 320w"
+                    type="image/jpeg"/>
+                <img src="<%= vestiging.foto.original %>" alt="<%= vestiging.naam %>" width="300" height="300" />
+            </picture> 
+            <h2><%= vestiging.naam %></h2>
+        </article>
+        
+		<% }); %>
+    </section>
+```
+
+Daar binnen wordt gebruik gemaakt van responsive images:
+```html
+            <picture>
+                <source 
+                    media="(min-width: 20em)"
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    srcset="<%= vestiging.foto.originalAsWebP %>, <%= vestiging.foto.smallAsWebP %>, <%= vestiging.foto.smallAsWebP %> 320w" 
+                    type="image/webp" /> 
+                <source 
+                    media="(min-width: 20em)"
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    srcset="<%= vestiging.foto.original %> 1280w, <%= vestiging.foto.small %> 640w, <%= vestiging.foto.small %> 320w"
+                    type="image/jpeg"/>
+                <img src="<%= vestiging.foto.original %>" alt="<%= vestiging.naam %>" width="300" height="300" />
+            </picture> 
+```
+
+## Performance
+Voor client side performance:
+
+* Assets optimization (responsive images by using modern image extensions zoals webP, Avif etc)
+* Delivery optmization (lazy load for images)
+* Build optimization
+
+Voor server side performance:
+* LCP (loading)
+* FID (interaction)
+* CLS (visual stability)
+
+
+### Voorbeeld code: 
+
+
+## Skeleton Screens
+
+Voor de afbeeldingen van de complete website heeft Stefan een achtergrondkleur gegeven in css aan alle afbeeldingen:
+
+```css
+/* image and graphics */
+img {
+    background-color: var(--c-accent-50);
+}
+```
+
+Zo wordt dat weergegeven als de site laad.
+
+<img width="764" alt="Schermafbeelding 2023-05-11 om 15 55 26" src="https://github.com/Stefan-Espant/performance-matters-oba/assets/89298385/e19e81d7-21ef-48b8-9053-347bf774a352">
+
+## Responsive images
+
+Ook hebben we responsive images weten toe te passen om de kleinste bestandsindeling in te laden en vangnetten te implementeren wanneer een browser een bestandsformaat niet ondersteund. Hieronder een voorbeeld van de header foto. 
+
+<img width="733" alt="Schermafbeelding 2023-05-11 om 16 00 23" src="https://github.com/Stefan-Espant/performance-matters-oba/assets/89298385/d3961d1e-3312-4aba-959b-2abd3e835dc7">
+
+<img width="547" alt="Schermafbeelding 2023-05-11 om 15 56 46" src="https://github.com/Stefan-Espant/performance-matters-oba/assets/89298385/884badeb-0fa7-4794-bc0a-eaef9ea2b9f6">
+
+
+Hier is er ook gebruikt gemaakt van verschillende img sizes, waardoor het ook een responsive img is geworden.
+
+![image](https://github.com/Stefan-Espant/performance-matters-oba/assets/112856590/aeda2120-2f6d-46ae-919d-980873d54546)
+
+
+```html
+
+ <section>
+        <picture>
+                <source
+                        srcset="/assets/index-images/oba-footer-img-large.avif 1280w,
+                                /assets/index-images/oba-footer-img-medium.avif 740w,
+                                /assets/index-images/oba-footer-img.small.avif 320w"
+                        type="image/avif"/>
+            <!-- <source srcset="/assets/index-images/oba-footer-img.webp" type="image/webp"/> -->
+            <img src="/assets/index-images/oba-footer-img.jpg" alt="Tips van Oba" loading="lazy" />
+        </picture>
+
+```
+
+
+
+
+
